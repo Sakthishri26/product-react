@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
-import { readError, friendlyError } from "../utils/api";
+import { readError, readData, friendlyError } from "../utils/api";
 import Spinner from "../components/Spinner";
 import Modal from "../components/Modal";
 import UserForm from "../components/UserForm";
@@ -9,7 +9,8 @@ import ResetPasswordForm from "../components/ResetPasswordForm";
 import ConfirmModal from "../components/ConfirmModal";
 
 const jsonHeaders = { "Content-Type": "application/json" };
-const smallBtn = "rounded px-3 py-1 text-sm text-white transition";
+const smallBtn =
+  "rounded-lg border px-3 py-1.5 text-xs font-semibold tracking-wide shadow-sm transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2";
 
 function Users() {
   const { user: me, authFetch, hasPermission } = useAuth();
@@ -23,19 +24,19 @@ function Users() {
   const [resetting, setResetting] = useState(null);
   const [disabling, setDisabling] = useState(null);
 
-  async function loadData() {
+  const loadData = useCallback(async () => {
     try {
-      const usersResponse = await authFetch("/users");
+      const usersResponse = await authFetch("/users?limit=100");
       if (!usersResponse.ok) {
         throw new Error(await readError(usersResponse, "Can't load users"));
       }
-      setUsers(await usersResponse.json());
+      setUsers(await readData(usersResponse));
 
      
       if (hasPermission("ROLE_MANAGE")) {
         const rolesResponse = await authFetch("/roles");
         if (rolesResponse.ok) {
-          setRoles(await rolesResponse.json());
+          setRoles(await readData(rolesResponse));
         }
       }
       setError("");
@@ -44,11 +45,12 @@ function Users() {
     } finally {
       setLoading(false);
     }
-  }
+    }, [authFetch, hasPermission]);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    const timeoutId = setTimeout(loadData, 0);
+    return () => clearTimeout(timeoutId);
+  }, [loadData]);
 
   
   async function send(path, method, body, successText) {
@@ -122,7 +124,7 @@ function Users() {
         {hasPermission("USER_CREATE") && (
           <button
             onClick={() => setEditing("new")}
-            className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            className="rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold tracking-wide text-white shadow-md shadow-blue-900/15 transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
           >
             Create user
           </button>
@@ -197,28 +199,28 @@ function Users() {
                             <div className="flex flex-wrap gap-2">
                               <button
                                 onClick={() => setEditing(u)}
-                                className={`${smallBtn} bg-blue-600 hover:bg-blue-700`}
+                                className={`${smallBtn} border-blue-200 bg-blue-50 text-blue-700 hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-blue-400 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-900`}
                               >
                                 Edit
                               </button>
                               {u.isActive ? (
                                 <button
                                   onClick={() => setDisabling(u)}
-                                  className={`${smallBtn} bg-red-600 hover:bg-red-700`}
+                                  className={`${smallBtn} border-rose-200 bg-rose-50 text-rose-700 hover:border-rose-300 hover:bg-rose-100 focus-visible:outline-rose-400 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900`}
                                 >
                                   Disable
                                 </button>
                               ) : (
                                 <button
                                   onClick={() => setActive(u, true)}
-                                  className={`${smallBtn} bg-green-600 hover:bg-green-700`}
+                                  className={`${smallBtn} border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline-emerald-400 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-900`}
                                 >
                                   Enable
                                 </button>
                               )}
                               <button
                                 onClick={() => setResetting(u)}
-                                className={`${smallBtn} bg-gray-600 hover:bg-gray-700`}
+                                className={`${smallBtn} border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:bg-gray-50 focus-visible:outline-gray-400 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600`}
                               >
                                 Reset password
                               </button>

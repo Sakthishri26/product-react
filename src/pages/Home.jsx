@@ -19,7 +19,7 @@ function Home() {
         }
         const data = await response.json();
         setFeatured(data.slice(0, 3));
-      } catch (err) {
+      } catch {
         setError("Can't load featured products.");
       } finally {
         setLoading(false);

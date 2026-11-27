@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
-import { readError, friendlyError } from "../utils/api";
+import { readError, readData, friendlyError } from "../utils/api";
 import ProductForm from "../components/ProductForm";
 import ProductFilters from "../components/ProductFilters";
 import ProductTable from "../components/ProductTable";
@@ -10,6 +11,7 @@ import Spinner from "../components/Spinner";
 
 function Products() {
   const { authFetch, hasPermission } = useAuth();
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -19,27 +21,41 @@ function Products() {
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [sortBy, setSortBy] = useState("default");
   const formRef = useRef(null);
+  const [categoryList, setCategoryList] = useState([]);
 
-  async function loadProducts() {
-    try {
-      const response = await authFetch("/products");
-      if (!response.ok) {
-        throw new Error(await readError(response, "Can't load products"));
-      }
-      setProducts(await response.json());
-      setError("");
-    } catch (err) {
-      setError(friendlyError(err));
-    } finally {
-      setLoading(false);
-    }
+const loadMasters = useCallback(async () => {
+  try {
+    const categoryResponse = await authFetch("/categories?active=true");
+    if (categoryResponse.ok) setCategoryList(await readData(categoryResponse));
+  } catch {
+    setCategoryList([]);
   }
+}, [authFetch]);
 
-  useEffect(() => {
+const loadProducts = useCallback(async () => {
+  try {
+    const response = await authFetch("/products?limit=100");
+    if (!response.ok) {
+      throw new Error(await readError(response, "Can't load products"));
+    }
+    setProducts(await readData(response));
+    setError("");
+  } catch (err) {
+    setError(friendlyError(err));
+  } finally {
+    setLoading(false);
+  }
+}, [authFetch]);
+
+useEffect(() => {
+  const timeoutId = setTimeout(() => {
     loadProducts();
-  }, []);
+    loadMasters();
+  }, 0);
+  return () => clearTimeout(timeoutId);
+}, [loadMasters, loadProducts]);
 
-  // Add (POST) or Update (PUT). Returns null when it worked, or the error message.
+  
   async function handleSave(product) {
     const isEditing = editingProduct !== null;
     const path = isEditing ? `/products/${editingProduct._id}` : "/products";
@@ -59,7 +75,7 @@ function Products() {
       return null;
     } catch (err) {
       const message = friendlyError(err);
-      toast.error(message); // a 403 shows "You don't have permission to do this"
+      toast.error(message); 
       return message;
     }
   }
@@ -80,7 +96,7 @@ function Products() {
     }
   }
 
-  // Edit fills the form at the bottom, so scroll down to it
+  
   function handleEdit(product) {
     setEditingProduct(product);
     setTimeout(() => {
@@ -89,13 +105,13 @@ function Products() {
   }
 
   const categories = [
-    "All",
-    ...new Set(products.map((p) => p.category).filter(Boolean)),
-  ];
+  "All",
+  ...new Set(products.map((p) => p.category?.name).filter(Boolean)),
+];
 
   const filteredProducts = products
-    .filter((p) => p.name.toLowerCase().includes(search.trim().toLowerCase()))
-    .filter((p) => categoryFilter === "All" || p.category === categoryFilter);
+   .filter((p) => String(p.name || "").toLowerCase().includes(search.trim().toLowerCase()))
+   .filter((p) => categoryFilter === "All" || p.category?.name === categoryFilter);
 
   const visibleProducts = [...filteredProducts].sort((a, b) => {
     if (sortBy === "price-asc") return a.price - b.price;
@@ -105,19 +121,33 @@ function Products() {
     return 0;
   });
 
-  const totalStockValue = products.reduce((sum, p) => sum + p.price * p.qty, 0);
+  const totalStockValue = products.reduce(
+    (sum, p) => sum + Number(p.price || 0) * Number(p.qty || 0),
+    0
+  );
 
-  // the form shows for users who can create, or while someone is editing
-  const showForm = hasPermission("PRODUCT_CREATE") || editingProduct !== null;
+  
+  const showEditForm = editingProduct !== null;
 
   return (
     <div>
       <section className="mx-auto max-w-5xl text-center">
-        <h1 className="mb-6 text-2xl font-bold">Products</h1>
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">Products</h1>
+          {hasPermission("PRODUCT_CREATE") && (
+            <button
+              type="button"
+              onClick={() => navigate("/products/new")}
+              className="rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold tracking-wide text-white shadow-md shadow-blue-900/15 transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+            >
+              Add Product
+            </button>
+          )}
+        </div>
 
         {loading && <Spinner />}
         {error && <p className="text-red-600">{error}</p>}
-        {!loading && !error && (
+        {!loading && (
           <>
             <ProductFilters
               search={search}
@@ -141,12 +171,12 @@ function Products() {
               Total stock value: ₹{totalStockValue.toFixed(2)}
             </p>
 
-            {/* the form: centred, right after the total */}
-            {showForm && (
+            {showEditForm && (
               <div ref={formRef} className="mt-8 flex justify-center">
                 <ProductForm
                   key={editingProduct ? editingProduct._id : "new"}
                   editingProduct={editingProduct}
+                  categories={categoryList}
                   onSave={handleSave}
                   onCancel={() => setEditingProduct(null)}
                 />

@@ -6,13 +6,7 @@ import Button from "./Button";
 
 const emptyForm = { name: "", category: "", price: "", qty: "" };
 
-function formatName(name) {
-  const trimmed = name.trim();
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
-}
-
-
-function ProductForm({ editingProduct, onSave, onCancel }) {
+function ProductForm({ editingProduct, categories, onSave, onCancel }) {
   const [serverError, setServerError] = useState("");
 
   const {
@@ -24,7 +18,7 @@ function ProductForm({ editingProduct, onSave, onCancel }) {
     defaultValues: editingProduct
       ? {
           name: editingProduct.name,
-          category: editingProduct.category || "",
+          category: editingProduct.category?._id || "",
           price: String(editingProduct.price),
           qty: String(editingProduct.qty),
         }
@@ -34,14 +28,14 @@ function ProductForm({ editingProduct, onSave, onCancel }) {
   async function submit(values) {
     setServerError("");
     const message = await onSave({
-      name: formatName(values.name),
+      name: values.name.trim(),
       category: values.category,
       price: Number(values.price),
       qty: Number(values.qty),
     });
 
     if (message) {
-      setServerError(message); 
+      setServerError(message);
     } else {
       reset(emptyForm);
     }
@@ -79,11 +73,11 @@ function ProductForm({ editingProduct, onSave, onCancel }) {
         {...register("category", { required: "Please choose a category" })}
       >
         <option value="">Select category</option>
-        <option value="Electronics">Electronics</option>
-        <option value="Books">Books</option>
-        <option value="Cloth">Cloth</option>
-        <option value="Food">Food</option>
-        <option value="Beauty & fashion">Beauty & fashion</option>
+        {categories.map((c) => (
+          <option key={c._id} value={c._id}>
+            {c.name}
+          </option>
+        ))}
       </Select>
 
       <Input
@@ -93,7 +87,7 @@ function ProductForm({ editingProduct, onSave, onCancel }) {
         error={errors.price?.message}
         {...register("price", {
           required: "Price is required",
-          min: { value: 0, message: "Price must be 0 or more" },
+          validate: (v) => Number(v) > 0 || "Price must be a positive number",
         })}
       />
 
@@ -104,7 +98,7 @@ function ProductForm({ editingProduct, onSave, onCancel }) {
         error={errors.qty?.message}
         {...register("qty", {
           required: "Quantity is required",
-          min: { value: 0, message: "Quantity must be 0 or more" },
+          min: { value: 0, message: "Quantity can't be negative" },
           validate: (v) => Number.isInteger(Number(v)) || "Quantity must be a whole number",
         })}
       />

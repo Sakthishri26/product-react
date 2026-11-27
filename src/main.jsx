@@ -5,6 +5,8 @@ import { Toaster } from "react-hot-toast";
 import "./index.css";
 import App from "./App.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import "./App.css";
+
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

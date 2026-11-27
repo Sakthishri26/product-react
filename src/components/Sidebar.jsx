@@ -3,12 +3,9 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Package,
-  Plus,
   Users,
   ShieldCheck,
   User,
-  Info,
-  Mail,
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
@@ -21,8 +18,6 @@ const links = [
   { to: "/users", label: "Users", icon: Users, end: false, permission: "USER_VIEW" },
   { to: "/roles", label: "Roles", icon: ShieldCheck, end: true, permission: "ROLE_MANAGE" },
   { to: "/profile", label: "Profile", icon: User, end: true },
-  { to: "/about", label: "About", icon: Info, end: true },
-  { to: "/contact", label: "Contact", icon: Mail, end: true },
 ];
 
 function Sidebar({ open, onClose, collapsed, onToggleCollapse }) {

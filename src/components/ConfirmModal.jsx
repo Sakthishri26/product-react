@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import Button from "./Button";
 
 function ConfirmModal({ message, onConfirm, onCancel, confirmLabel = "Delete" }) {
   
@@ -29,18 +30,12 @@ function ConfirmModal({ message, onConfirm, onCancel, confirmLabel = "Delete" })
         <h3 className="mb-1 text-xl font-bold">Are you sure?</h3>
         <p className="mb-6 text-gray-600 dark:text-gray-300">{message}</p>
         <div className="flex justify-center gap-3">
-          <button
-            onClick={onCancel}
-            className="rounded-md bg-gray-200 px-5 py-2 text-gray-800 transition hover:bg-gray-300 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-500"
-          >
+          <Button type="button" variant="secondary" onClick={onCancel}>
             Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            className="rounded-md bg-red-600 px-5 py-2 text-white transition hover:bg-red-700"
-          >
-            Delete
-          </button>
+          </Button>
+          <Button type="button" variant="danger" onClick={onConfirm}>
+            {confirmLabel}
+          </Button>
         </div>
       </div>
     </div>

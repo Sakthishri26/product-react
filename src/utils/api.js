@@ -1,10 +1,15 @@
 export async function readError(response, fallback = "Something went wrong") {
   try {
-    const data = await response.json();
-    return data.message || data.error || fallback;
+    const body = await response.json();
+    return body.message || body.error || fallback;
   } catch {
     return fallback;
   }
+}
+
+export async function readData(response) {
+  const body = await response.json();
+  return body.data;
 }
 
 export function friendlyError(err) {

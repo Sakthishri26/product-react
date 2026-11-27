@@ -2,8 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import Spinner from "../components/Spinner";
 import { useAuth } from "../context/AuthContext";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { readData } from "../utils/api";
 
 function ProductDetails() {
   const { id } = useParams();
@@ -27,9 +26,8 @@ function ProductDetails() {
           throw new Error("Server error " + response.status);
         }
 
-        const data = await response.json();
-        setProduct(data);
-      } catch (err) {
+        setProduct(await readData(response));
+      } catch {
         setStatus("server");
       } finally {
         setLoading(false);
@@ -62,7 +60,7 @@ function ProductDetails() {
       {!loading && product && status === "" && (
         <div className="rounded-lg border border-gray-200 bg-white p-8 shadow-md dark:border-gray-700 dark:bg-gray-800">
           <h1 className="mb-2 text-3xl font-bold">{product.name}</h1>
-          <p className="mb-4 text-gray-500">{product.category || "No category"}</p>
+          <p className="mb-4 text-gray-500">{product.category?.name || "No category"}</p>
 
           <p className="mb-4 text-3xl font-bold text-blue-600">
             ₹{Number(product.price).toFixed(2)}

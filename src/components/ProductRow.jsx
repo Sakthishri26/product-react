@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Pencil, Trash2 } from "lucide-react";
 
 function ProductRow({ product, index, onEdit, onDelete, canEdit, canDelete }) {
   return (
@@ -12,7 +13,7 @@ function ProductRow({ product, index, onEdit, onDelete, canEdit, canDelete }) {
           {product.name}
         </Link>
       </td>
-      <td className="px-4 py-3">{product.category || "-"}</td>
+      <td className="px-4 py-3">{product.category?.name || "-"}</td>
       <td className="px-4 py-3">₹{Number(product.price).toFixed(2)}</td>
       <td className="px-4 py-3">{product.qty}</td>
       <td className="px-4 py-3">{product.createdBy?.name || "-"}</td>
@@ -20,18 +21,24 @@ function ProductRow({ product, index, onEdit, onDelete, canEdit, canDelete }) {
         <div className="flex justify-center gap-2">
           {canEdit && (
             <button
+              type="button"
               onClick={() => onEdit(product)}
-              className="rounded bg-blue-600 px-3 py-1.5 text-white transition hover:bg-blue-700"
+              title="Edit"
+              aria-label="Edit"
+              className="rounded-lg border border-blue-200 bg-blue-50 p-2 text-blue-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-900"
             >
-              Edit
+              <Pencil className="h-4 w-4" />
             </button>
           )}
           {canDelete && (
             <button
+              type="button"
               onClick={() => onDelete(product._id)}
-              className="rounded bg-red-600 px-3 py-1.5 text-white transition hover:bg-red-700"
+              title="Delete"
+              aria-label="Delete"
+              className="rounded-lg border border-rose-200 bg-rose-50 p-2 text-rose-700 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-rose-300 hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-400 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900"
             >
-              Delete
+              <Trash2 className="h-4 w-4" />
             </button>
           )}
           {!canEdit && !canDelete && <span className="text-gray-400">-</span>}

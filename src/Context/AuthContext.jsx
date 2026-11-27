@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import toast from "react-hot-toast";
+import { readData } from "../utils/api";
 
 const API_URL = import.meta.env.VITE_API_URL;
 const AuthContext = createContext(null);
@@ -38,7 +39,7 @@ export function AuthProvider({ children }) {
           const data = await response.clone().json();
           message = data.error || data.message || message;
         } catch {
-          
+          // Keep the default session-expired message when the response is not JSON.
         }
         toast.error(message, { id: "session" });
         logout();
@@ -57,7 +58,6 @@ export function AuthProvider({ children }) {
   
   useEffect(() => {
     if (!localStorage.getItem("token")) {
-      setChecking(false);
       return;
     }
 
@@ -65,11 +65,11 @@ export function AuthProvider({ children }) {
       try {
         const response = await authFetch("/auth/me");
         if (response.ok) {
-          const data = await response.json();
+          const data = await readData(response);
           setUser(data.user);
         }
       } catch {
-        
+        // Leave the current user state unchanged when session validation fails.
       } finally {
         setChecking(false);
       }
@@ -87,6 +87,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   return useContext(AuthContext);
 }

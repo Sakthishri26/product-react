@@ -61,46 +61,60 @@ function Header({ onMenuClick }) {
 
       <div className="flex items-center gap-4">
         <ThemeToggle dark={dark} onToggle={() => setDark(!dark)} />
-
+          
         <div className="relative" ref={menuRef}>
          <button
            onClick={() => setMenuOpen(!menuOpen)}
            aria-haspopup="menu"
            aria-expanded={menuOpen}
-           className="flex items-center gap-2 rounded-full p-1 hover:bg-gray-100 dark:hover:bg-gray-700"
+          className="flex items-center gap-2 rounded-full border border-gray-200 bg-white p-1 shadow-sm transition hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:hover:bg-gray-700"
          >
-           <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
-             {getInitials(user?.name)}
+          <span className="relative flex h-[3.25rem] w-16 shrink-0 items-start justify-center">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-sm font-bold text-white shadow-sm">
+              {user?.profileImage ? (
+                <img
+                  src={user.profileImage}
+                  alt=""
+                  className="h-full w-full rounded-full object-cover"
+                />
+              ) : (
+                getInitials(user?.name)
+              )}
+            </span>
+            <span
+              title={user?.role || "User"}
+              className="absolute bottom-0 left-1/2 z-10 flex min-w-14 max-w-full -translate-x-1/2 justify-center truncate rounded-full border border-white bg-slate-900 px-2 py-0.5 text-[9px] font-semibold leading-none text-white dark:border-gray-800 dark:bg-slate-100 dark:text-slate-900"
+            >
+              {user?.role || "User"}
+            </span>
+          </span>
 
-            <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-gray-700 shadow ring-1 ring-gray-300 dark:bg-gray-700 dark:text-white dark:ring-gray-500">
-             <ChevronDown
-               size={12}
-               className={`transition-transform duration-200 ${menuOpen ? "rotate-180" : ""}`}
-             />
-           </span>
-         </span>
-
-         <span className="hidden pr-2 sm:inline">{user?.name}</span>
+          <span className="hidden pr-1 sm:inline">{user?.name}</span>
+          <ChevronDown
+            size={16}
+            className={`mr-1 transition-transform duration-200 ${menuOpen ? "rotate-180" : ""}`}
+          />
         </button>
 
           {menuOpen && (
-            <div className="absolute right-0 z-50 mt-2 w-44 rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-600 dark:bg-gray-700">
+           <div
+             role="menu"
+             className="absolute right-0 z-50 mt-2 w-44 rounded-xl border border-gray-200 bg-white p-1 shadow-xl dark:border-gray-600 dark:bg-gray-800"
+           >
               <Link
                 to="/profile"
                 onClick={() => setMenuOpen(false)}
-                className="block px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-600"
+               role="menuitem"
+               className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-700"
               >
-            <div className="border-b border-gray-200 px-4 py-2 dark:border-gray-600">
-                <p className="font-medium">{user?.name}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-300">{user?.role}</p>
-            </div>
                 My Profile
               </Link>
               <button
                 onClick={handleLogout}
-                className="block w-full px-4 py-2 text-left hover:bg-gray-100 dark:hover:bg-gray-600"
+               role="menuitem"
+               className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
               >
-                Logout
+               Log out
               </button>
             </div>
           )}

@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../context/AuthContext";
-import { readError, friendlyError } from "../utils/api";
+import { readError, readData, friendlyError } from "../utils/api";
 import Input from "../components/Input";
 import Button from "../components/Button";
 
@@ -36,14 +36,12 @@ function Login() {
       if (!response.ok) {
         throw new Error(await readError(response, "Login failed"));
       }
-      const data = await response.json();
+      const data = await readData(response);
       login(data.token, data.user);
       toast.success("Logged in");
       navigate("/");
     } catch (err) {
-      const message = friendlyError(err);
-      setServerError(message); 
-      toast.error(message);
+      setServerError(friendlyError(err));
     }
   }
 
