@@ -14,7 +14,10 @@ export const useRegister = () =>
   useApiMutation(api.register, { success: "Account created" });
 
 export const useUpdateProfile = () =>
-  useApiMutation(api.updateMe, { success: "Name updated", invalidate: [["me"]] });
+  useApiMutation(api.updateMe, {
+    success: (_, data) => (data.profileImage ? "Profile photo updated" : "Name updated"),
+    invalidate: [["me"]],
+  });
 
 export const useChangePassword = () =>
   useApiMutation(api.changePassword, { success: "Password changed" });
