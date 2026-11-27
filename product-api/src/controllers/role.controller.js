@@ -1,5 +1,5 @@
 const Role = require("../models/Role");
-const AppError = require("../utils/AppError");
+const AppError = require("../utils/appError");
 const asyncHandler = require("../utils/asyncHandler");
 const { logAudit } = require("../utils/auditLogger");
 const { ALL_PERMISSIONS } = require("../config/permissions");

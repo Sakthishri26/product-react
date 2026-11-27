@@ -1,7 +1,7 @@
 const Product = require("../models/Product");
 const Category = require("../models/Category");
 const Unit = require("../models/Unit");
-const AppError = require("../utils/AppError");
+const AppError = require("../utils/appError");
 const asyncHandler = require("../utils/asyncHandler");
 const { logAudit, diff } = require("../utils/auditLogger");
 const {

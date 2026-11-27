@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import ThemeToggle from "./ThemeToggle";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Menu } from "lucide-react";
 
 function getInitials(name = "") {
   const letters = name
@@ -16,7 +16,7 @@ function getInitials(name = "") {
 }
 
 function Header({ onMenuClick }) {
-  const { user, logout } = useAuth();
+  const { user, logout, authFetch } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -40,11 +40,11 @@ function Header({ onMenuClick }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  function handleLogout() {
-    setMenuOpen(false);
-    logout();
-    navigate("/login");
-  }
+    async function handleLogout() {
+     setMenuOpen(false);
+     await logout(); // tells the API, then clears the token and the cache
+     navigate("/login");
+    }
 
   return (
     <header className="sticky top-0 z-20 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800">
@@ -52,9 +52,9 @@ function Header({ onMenuClick }) {
         <button
           onClick={onMenuClick}
           aria-label="Open menu"
-          className="rounded p-2 text-2xl hover:bg-gray-100 dark:hover:bg-gray-700 md:hidden"
+          className="rounded-lg p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 md:hidden"
         >
-          ☰
+          <Menu size={21} strokeWidth={1.8} />
         </button>
         <span className="text-xl font-bold">Smartmart</span>
       </div>
@@ -92,7 +92,8 @@ function Header({ onMenuClick }) {
           <span className="hidden pr-1 sm:inline">{user?.name}</span>
           <ChevronDown
             size={16}
-            className={`mr-1 transition-transform duration-200 ${menuOpen ? "rotate-180" : ""}`}
+            strokeWidth={1.8}
+            className={`mr-1 text-gray-500 transition-transform duration-200 dark:text-gray-300 ${menuOpen ? "rotate-180" : ""}`}
           />
         </button>
 

@@ -12,7 +12,7 @@ const LIST = [
   "AUDIT_VIEW",
 ];
 
-// { PRODUCT_VIEW: "PRODUCT_VIEW", ... }
+
 const PERMISSIONS = Object.fromEntries(LIST.map((p) => [p, p]));
 
 module.exports = { PERMISSIONS, ALL_PERMISSIONS: LIST };

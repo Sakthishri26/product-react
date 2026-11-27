@@ -1,26 +1,24 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
-import { useAuth } from "../context/AuthContext";
-import { readError, readData, friendlyError } from "../utils/api";
-import Input from "../components/Input";
-import Button from "../components/Button";
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { useAuth } from "../../context/AuthContext";
+import { useLogin } from "../../hooks/useAccount";
+import { getErrorMessage } from "../../api/axios";
+import Input from "../../components/Input";
+import Button from "../../components/Button";
 
 function Login() {
-  const { token, login } = useAuth();
+  const { token } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const login = useLogin();
   const [serverError, setServerError] = useState("");
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm({ defaultValues: { email: "", password: "" } });
 
-  
   if (token) {
     return <Navigate to="/" replace />;
   }
@@ -28,20 +26,10 @@ function Login() {
   async function onSubmit(values) {
     setServerError("");
     try {
-      const response = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      if (!response.ok) {
-        throw new Error(await readError(response, "Login failed"));
-      }
-      const data = await readData(response);
-      login(data.token, data.user);
-      toast.success("Logged in");
+      await login.mutateAsync(values);
       navigate("/");
     } catch (err) {
-      setServerError(friendlyError(err));
+      setServerError(getErrorMessage(err));
     }
   }
 
@@ -60,9 +48,7 @@ function Login() {
           </p>
         )}
         {serverError && (
-          <p className="rounded bg-red-100 p-2 text-center text-sm text-red-700">
-            {serverError}
-          </p>
+          <p className="rounded bg-red-100 p-2 text-center text-sm text-red-700">{serverError}</p>
         )}
 
         <Input
@@ -75,7 +61,6 @@ function Login() {
             pattern: { value: /^\S+@\S+\.\S+$/, message: "Enter a valid email" },
           })}
         />
-
         <Input
           label="Password"
           type="password"
@@ -87,7 +72,7 @@ function Login() {
           })}
         />
 
-        <Button type="submit" loading={isSubmitting} loadingText="Logging in..." className="w-full">
+        <Button type="submit" loading={login.isPending} loadingText="Logging in..." className="w-full">
           Log in
         </Button>
 

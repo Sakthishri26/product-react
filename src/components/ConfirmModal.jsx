@@ -15,13 +15,13 @@ function ConfirmModal({ message, onConfirm, onCancel, confirmLabel = "Delete" })
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-black/50 p-4"
       onClick={onCancel}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-xl dark:bg-gray-800"
+        className="w-full max-w-sm cursor-auto rounded-xl bg-white p-6 text-center shadow-xl dark:bg-gray-800"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-3xl dark:bg-red-900">

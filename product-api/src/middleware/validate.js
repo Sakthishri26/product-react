@@ -1,4 +1,4 @@
-const AppError = require("../utils/AppError");
+const AppError = require("../utils/appError");
 
 const validate = (schema) => (req, res, next) => {
   const { error, value } = schema.validate(req.body ?? {}, {

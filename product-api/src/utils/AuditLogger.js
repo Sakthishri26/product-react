@@ -1,4 +1,4 @@
-const AuditLog = require("../models/AuditLog");
+const AuditLog = require("../models/AuditLogs");
 
 const SECRET_KEYS = ["password", "newPassword", "oldPassword", "token"];
 

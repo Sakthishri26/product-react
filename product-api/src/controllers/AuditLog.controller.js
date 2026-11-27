@@ -1,5 +1,5 @@
-const AuditLog = require("../models/AuditLog");
-const AppError = require("../utils/AppError");
+const AuditLog = require("../models/AuditLogs");
+const AppError = require("../utils/appError");
 const asyncHandler = require("../utils/asyncHandler");
 const { isObjectId, getPagination, paginationMeta } = require("../utils/query");
 

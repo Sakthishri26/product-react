@@ -5,10 +5,10 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
+    "dev": "nodemon src/server.js",
     "seed": "node scripts/seed.js",
-    "migrate": "node scripts/migrate-categories.js",
-    "seed:products": "node scripts/seed-products.js"
+    "seed:products": "node scripts/seed-products.js",
+    "migrate:categories": "node scripts/migrate-categories.js"
   },
   "keywords": [],
   "author": "",
@@ -17,11 +17,15 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
-    "dotenv": "^18.0.8",
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
     "joi": "^18.3.2",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.11.2"
+    "mongoose": "^9.12.2",
+    "morgan": "^1.12.1",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

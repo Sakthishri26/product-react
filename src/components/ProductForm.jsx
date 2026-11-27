@@ -1,60 +1,48 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { getErrorMessage } from "../api/axios";
 import Input from "./Input";
 import Select from "./Select";
 import Button from "./Button";
 
-const emptyForm = { name: "", category: "", price: "", qty: "" };
+const withCurrent = (list, current) =>
+  current && !list.some((item) => item._id === current._id) ? [...list, current] : list;
 
-function ProductForm({ editingProduct, categories, onSave, onCancel }) {
+function ProductForm({ product, categories, units, saving, onSubmit, onCancel }) {
   const [serverError, setServerError] = useState("");
-
   const {
     register,
     handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm({
-    defaultValues: editingProduct
-      ? {
-          name: editingProduct.name,
-          category: editingProduct.category?._id || "",
-          price: String(editingProduct.price),
-          qty: String(editingProduct.qty),
-        }
-      : emptyForm,
+    defaultValues: {
+      name: product?.name ?? "",
+      category: product?.category?._id ?? "",
+      unit: product?.unit?._id ?? "",
+      price: product ? String(product.price) : "",
+      qty: product ? String(product.qty) : "",
+    },
   });
 
   async function submit(values) {
     setServerError("");
-    const message = await onSave({
-      name: values.name.trim(),
-      category: values.category,
-      price: Number(values.price),
-      qty: Number(values.qty),
-    });
-
-    if (message) {
-      setServerError(message);
-    } else {
-      reset(emptyForm);
+    try {
+      await onSubmit({
+        name: values.name.trim(),
+        category: values.category,
+        unit: values.unit,
+        price: Number(values.price),
+        qty: Number(values.qty),
+      });
+    } catch (err) {
+      setServerError(getErrorMessage(err));
     }
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(submit)}
-      noValidate
-      className="mx-auto my-6 flex w-full max-w-md flex-col gap-3 rounded-lg bg-white p-6 shadow-md dark:bg-gray-800"
-    >
-      <h2 className="text-center text-2xl font-bold">
-        {editingProduct ? "Edit Product" : "Add Product"}
-      </h2>
-
+    <form onSubmit={handleSubmit(submit)} noValidate className="flex flex-col gap-3">
       {serverError && (
-        <p className="rounded bg-red-100 p-2 text-center text-sm text-red-700">
-          {serverError}
-        </p>
+        <p className="rounded bg-red-100 p-2 text-center text-sm text-red-700">{serverError}</p>
       )}
 
       <Input
@@ -73,9 +61,22 @@ function ProductForm({ editingProduct, categories, onSave, onCancel }) {
         {...register("category", { required: "Please choose a category" })}
       >
         <option value="">Select category</option>
-        {categories.map((c) => (
+        {withCurrent(categories, product?.category).map((c) => (
           <option key={c._id} value={c._id}>
             {c.name}
+          </option>
+        ))}
+      </Select>
+
+      <Select
+        label="Unit"
+        error={errors.unit?.message}
+        {...register("unit", { required: "Please choose a unit" })}
+      >
+        <option value="">Select unit</option>
+        {withCurrent(units, product?.unit).map((u) => (
+          <option key={u._id} value={u._id}>
+            {u.name} ({u.code})
           </option>
         ))}
       </Select>
@@ -83,6 +84,7 @@ function ProductForm({ editingProduct, categories, onSave, onCancel }) {
       <Input
         label="Price"
         type="number"
+        step="0.01"
         placeholder="Price"
         error={errors.price?.message}
         {...register("price", {
@@ -103,15 +105,14 @@ function ProductForm({ editingProduct, categories, onSave, onCancel }) {
         })}
       />
 
-      <Button type="submit" loading={isSubmitting} loadingText="Saving..." className="w-full">
-        {editingProduct ? "Update" : "Add"}
-      </Button>
-
-      {editingProduct && (
-        <Button type="button" variant="secondary" onClick={onCancel} className="w-full">
+      <div className="flex gap-2">
+        <Button type="submit" loading={saving} loadingText="Saving..." className="flex-1">
+          {product ? "Update" : "Add product"}
+        </Button>
+        <Button type="button" variant="secondary" onClick={onCancel}>
           Cancel
         </Button>
-      )}
+      </div>
     </form>
   );
 }

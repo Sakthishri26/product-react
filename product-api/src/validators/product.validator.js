@@ -18,7 +18,7 @@ const base = Joi.object({
 
 
 exports.createProduct = base
-  .fork(["name", "category", "price"], (s) => s.required())
+  .fork(["name", "category", "unit", "price"], (s) => s.required())
   .fork(["qty"], (s) => s.default(0));
 
 

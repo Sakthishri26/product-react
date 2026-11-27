@@ -1,5 +1,5 @@
 const Product = require("../models/Product");
-const AppError = require("./AppError");
+const AppError = require("./appError");
 const asyncHandler = require("./asyncHandler");
 const { logAudit, diff } = require("./auditLogger");
 
