@@ -81,9 +81,9 @@ function Header({ onMenuClick }) {
             )}
           </span>
 
-          <span className="hidden min-w-0 flex-col items-start pr-1 sm:flex">
-            <span className="font-bold">{user?.name}</span>
-            <span className="text-sm font-normal text-gray-500 dark:text-gray-400">
+          <span className="hidden min-w-0 flex-col items-start justify-center gap-0.5 pr-1 text-left leading-tight sm:flex">
+            <span className="max-w-[10rem] truncate font-bold leading-tight">{user?.name}</span>
+            <span className="max-w-[10rem] truncate text-xs font-normal leading-tight text-gray-500 dark:text-gray-400">
               {user?.role || "User"}
             </span>
           </span>

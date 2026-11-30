@@ -60,8 +60,8 @@ function Products() {
   const pagination = result?.pagination;
 
   const summary = useProductSummary();
-  const allCategories = useCategories().data?.data ?? []; // the filter lists every category
-  const activeCategories = useCategories({ active: true }).data?.data ?? []; // the form only active ones
+  const allCategories = useCategories().data?.data ?? []; 
+  const activeCategories = useCategories({ active: true }).data?.data ?? []; 
   const activeUnits = useUnits({ active: true }).data?.data ?? [];
 
   const createProduct = useCreateProduct();
@@ -70,7 +70,7 @@ function Products() {
 
   const mastersReady = activeCategories.length > 0 && activeUnits.length > 0;
 
-  // if the last item of the last page was deleted, step back one page
+  
   useEffect(() => {
     if (pagination && pagination.totalPages > 0 && page > pagination.totalPages) {
       setPage(pagination.totalPages);
