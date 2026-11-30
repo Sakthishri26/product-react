@@ -13,6 +13,7 @@ import Profile from "../pages/Profile/Profile";
 import NotFound from "../pages/NotFound/NotFound";
 import Categories from "../pages/Masters/Categories";
 import Units from "../pages/Masters/Units";
+import AddProduct from "../pages/AddProduct";
 
 
 function AppRoutes() {
@@ -27,7 +28,10 @@ function AppRoutes() {
           <Route path="/profile" element={<Profile />} />
           <Route element={<ProtectedRoute permission="PRODUCT_VIEW" />}>
             <Route path="/products" element={<Products />} />
-            <Route path="/products/new" element={<Navigate to="/products" replace />} />
+            <Route element={<ProtectedRoute permission="PRODUCT_CREATE" />}>
+            <Route path="/products/new" element={<AddProduct />} />
+            </Route>
+
             <Route path="/products/:id" element={<ProductDetails />} />
           </Route>
           <Route element={<ProtectedRoute permission="USER_VIEW" />}>

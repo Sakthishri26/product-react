@@ -149,17 +149,14 @@ function Products() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Products</h1>
         {canCreate && (
-          <button
-            type="button"
-            onClick={() => setEditing("new")}
-            disabled={!mastersReady}
-            title={mastersReady ? "" : "Add an active category and unit first"}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 font-semibold text-white shadow-sm shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <PackagePlus size={18} strokeWidth={1.8} />
-            Add product
-          </button>
-        )}
+       <Link
+       to="/products/new"
+       className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+       >
+        Add product
+       </Link> 
+      )}
+
       </div>
 
       <div className="mb-4 flex flex-wrap gap-3">
