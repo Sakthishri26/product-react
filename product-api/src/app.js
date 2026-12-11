@@ -8,7 +8,7 @@ const { loginLimiter } = require("./middleware/rateLimiter");
 const app = express();
 
 
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:5174")
   .split(",")
   .map((url) => url.trim())
   .filter(Boolean);
@@ -29,6 +29,7 @@ app.use("/api/roles", require("./routes/role.routes"));
 app.use("/api/categories", require("./routes/category.routes"));
 app.use("/api/units", require("./routes/unit.routes"));
 app.use("/api/audit-logs", require("./routes/auditLog.routes"));
+app.use("/api/inventory", require("./routes/inventory.routes"));
 
 app.use(notFound);
 app.use(errorHandler); 

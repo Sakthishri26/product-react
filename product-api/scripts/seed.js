@@ -9,12 +9,15 @@ const { PERMISSIONS: P, ALL_PERMISSIONS } = require("../src/config/permissions")
 
 const roles = {
   Admin: ALL_PERMISSIONS,
-  Manager: [P.PRODUCT_VIEW, P.PRODUCT_CREATE, P.PRODUCT_EDIT, P.PRODUCT_DELETE, P.USER_VIEW, P.MASTER_VIEW],
-  Staff: [P.PRODUCT_VIEW, P.PRODUCT_CREATE, P.MASTER_VIEW],
+  Manager: [P.PRODUCT_VIEW, P.PRODUCT_CREATE, P.PRODUCT_EDIT, P.PRODUCT_DELETE, P.USER_VIEW, P.MASTER_VIEW, P.INVENTORY_VIEW, P.INVENTORY_MANAGE],
+  Staff: [P.PRODUCT_VIEW, P.PRODUCT_CREATE, P.MASTER_VIEW, P.INVENTORY_VIEW],
 };
 
 
-const addedNow = { Manager: [P.MASTER_VIEW], Staff: [P.MASTER_VIEW] };
+const addedNow = {
+  Manager: [P.INVENTORY_VIEW, P.INVENTORY_MANAGE],
+  Staff: [P.INVENTORY_VIEW],
+};
 
 const categories = ["Electronics", "Books", "Cloth", "Food", "Beauty & fashion"];
 const units = [

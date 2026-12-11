@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { Pencil, UserX, UserCheck, KeyRound, UserPlus } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import usePermission from "../../hooks/usePermission";
 import useDebounce from "../../hooks/useDebounce";
-import { useUsers, useCreateUser, useUpdateUser, useResetUserPassword } from "../../hooks/useUsers";
+import { useUsers, useUpdateUser, useResetUserPassword } from "../../hooks/useUsers";
 import { useRoles } from "../../hooks/useRoles";
 import { getErrorMessage } from "../../api/axios";
 import { formatDate } from "../../utils/format";
@@ -27,7 +28,7 @@ function Users() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
-  const [editing, setEditing] = useState(null); // "new" or a user
+  const [editing, setEditing] = useState(null);
   const [resetting, setResetting] = useState(null);
   const [disabling, setDisabling] = useState(null);
 
@@ -47,7 +48,6 @@ function Users() {
   // the role list needs ROLE_MANAGE, so it is only requested for users who have it
   const roles = useRoles({ enabled: canSeeRoles }).data?.data ?? [];
 
-  const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const resetPassword = useResetUserPassword();
 
@@ -63,11 +63,7 @@ function Users() {
   }
 
   async function saveUser(values) {
-    if (editing === "new") {
-      await createUser.mutateAsync(values);
-    } else {
-      await updateUser.mutateAsync({ id: editing._id, data: values });
-    }
+    await updateUser.mutateAsync({ id: editing._id, data: values });
     setEditing(null);
   }
 
@@ -150,14 +146,13 @@ function Users() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Users</h1>
         {canCreate && (
-          <button
-            type="button"
-            onClick={() => setEditing("new")}
+          <Link
+            to="/users/new"
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 font-semibold text-white shadow-sm shadow-blue-900/15 transition hover:-translate-y-0.5 hover:from-blue-700 hover:to-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
           >
             <UserPlus size={18} strokeWidth={1.8} />
             Create user
-          </button>
+          </Link>
         )}
       </div>
 
@@ -200,12 +195,12 @@ function Users() {
       )}
 
       {editing && (
-        <Modal title={editing === "new" ? "Create user" : "Edit user"} onClose={() => setEditing(null)}>
+        <Modal title="Edit user" onClose={() => setEditing(null)}>
           <UserForm
-            key={editing === "new" ? "new" : editing._id}
-            user={editing === "new" ? null : editing}
+            key={editing._id}
+            user={editing}
             roles={roles}
-            saving={createUser.isPending || updateUser.isPending}
+            saving={updateUser.isPending}
             onSubmit={saveUser}
             onCancel={() => setEditing(null)}
           />

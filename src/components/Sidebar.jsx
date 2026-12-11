@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
   Package,
+  Boxes,
   Users,
   ShieldCheck,
   ScrollText,
@@ -19,6 +20,7 @@ import { useAuth } from "../context/AuthContext";
 const mainLinks = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/products", label: "Products", icon: Package, permission: "PRODUCT_VIEW" },
+  { to: "/inventory", label: "Inventory", icon: Boxes, permission: "INVENTORY_VIEW" },
   { to: "/users", label: "Users", icon: Users, permission: "USER_VIEW" },
   { to: "/roles", label: "Roles", icon: ShieldCheck, permission: "ROLE_MANAGE", end: true },
   { to: "/audit-logs", label: "Audit Logs", icon: ScrollText, permission: "AUDIT_VIEW", end: true },
