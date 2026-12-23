@@ -55,7 +55,12 @@ function AppRoutes() {
             <Route path="/roles" element={<Roles />} />
           </Route>
 
-            <Route element={<ProtectedRoute permission="CUSTOMER_VIEW" />}>
+           <Route element={<ProtectedRoute permission="MASTER_VIEW" />}>
+            <Route path="/masters/categories" element={<Categories />} />
+            <Route path="/masters/units" element={<Units />} />
+          </Route>
+
+          <Route element={<ProtectedRoute permission="CUSTOMER_VIEW" />}>
             <Route path="/masters/customers" element={<Customers />} />
             <Route element={<ProtectedRoute permission="CUSTOMER_CREATE" />}>
               <Route path="/masters/customers/add" element={<AddCustomer />} />
@@ -64,6 +69,7 @@ function AppRoutes() {
               <Route path="/masters/customers/:id/edit" element={<EditCustomer />} />
             </Route>
           </Route>
+
 
 
           <Route element={<ProtectedRoute permission="AUDIT_VIEW" />}>
