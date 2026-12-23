@@ -7,7 +7,7 @@ const validate = require('../middleware/validate');
 const {
   createOrderSchema,
   updateOrderStatusSchema,
-} = require('../validators/orders.validator');
+} = require('../validators/order.validator');
 
 router.use(protect);
 

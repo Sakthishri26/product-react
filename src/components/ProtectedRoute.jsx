@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Spinner from "./Spinner";
-import AccessDenied from "../pages/AccessDenied";
+import AccessDenied from "../pages/Notfound/AccessDenied";
 
 
 function ProtectedRoute({ permission }) {
