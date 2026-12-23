@@ -4,11 +4,14 @@ import {
   LayoutDashboard,
   Package,
   Boxes,
+  ShoppingCart,
+  BarChart3,
   Users,
   ShieldCheck,
   ScrollText,
   Tags,
   Ruler,
+  UserCheck,
   User,
   ChevronsLeft,
   ChevronsRight,
@@ -21,15 +24,19 @@ const mainLinks = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/products", label: "Products", icon: Package, permission: "PRODUCT_VIEW" },
   { to: "/inventory", label: "Inventory", icon: Boxes, permission: "INVENTORY_VIEW" },
+  { to: "/orders", label: "Orders", icon: ShoppingCart, permission: "ORDER_VIEW" },
+  { to: "/reports", label: "Reports", icon: BarChart3, permission: "REPORT_VIEW", end: true },
   { to: "/users", label: "Users", icon: Users, permission: "USER_VIEW" },
   { to: "/roles", label: "Roles", icon: ShieldCheck, permission: "ROLE_MANAGE", end: true },
   { to: "/audit-logs", label: "Audit Logs", icon: ScrollText, permission: "AUDIT_VIEW", end: true },
 ];
 
 const masterLinks = [
-  { to: "/masters/categories", label: "Categories", icon: Tags, end: true },
-  { to: "/masters/units", label: "Units", icon: Ruler, end: true },
+  { to: "/masters/categories", label: "Categories", icon: Tags, permission: "MASTER_VIEW", end: true },
+  { to: "/masters/units", label: "Units", icon: Ruler, permission: "MASTER_VIEW", end: true },
+  { to: "/masters/customers", label: "Customers", icon: UserCheck, permission: "CUSTOMER_VIEW", end: true },
 ];
+
 
 const accountLinks = [
   { to: "/profile", label: "Profile", icon: User, end: true },
@@ -84,7 +91,10 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse }) {
     );
   }
 
-  const showMasters = hasPermission("MASTER_VIEW");
+    const visibleMasterLinks = masterLinks.filter(
+    (link) => !link.permission || hasPermission(link.permission)
+  );
+
 
   return (
     <>
@@ -117,7 +127,7 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse }) {
             .filter((link) => !link.permission || hasPermission(link.permission))
             .map(renderLink)}
 
-          {showMasters && (
+                    {visibleMasterLinks.length > 0 && (
             <>
               <p
                 className={`mt-3 px-3 text-xs font-semibold uppercase text-gray-400 ${
@@ -127,9 +137,10 @@ function Sidebar({ open, onClose, collapsed, onToggleCollapse }) {
                 Masters
               </p>
               {collapsed && <hr className="my-2 hidden border-gray-200 dark:border-gray-700 md:block" />}
-              {masterLinks.map(renderLink)}
+              {visibleMasterLinks.map(renderLink)}
             </>
           )}
+
 
           <hr className="my-2 border-gray-200 dark:border-gray-700" />
           {accountLinks.map(renderLink)}

@@ -54,8 +54,13 @@ async function seed() {
     if (!(await Unit.exists({ code: unit.code }))) await Unit.create(unit);
   }
 
-  const email = (process.env.SEED_ADMIN_EMAIL || "admin@smartmart.com").toLowerCase();
-  const password = process.env.SEED_ADMIN_PASSWORD || "admin123";
+   const email = (process.env.SEED_ADMIN_EMAIL || process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const password = process.env.SEED_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
+
+  if (!email || !password) {
+    throw new Error("Missing SEED_ADMIN_EMAIL or SEED_ADMIN_PASSWORD in .env");
+  }
+
   if (!(await User.exists({ email }))) {
     const admin = await Role.findOne({ name: "Admin" });
     await User.create({
@@ -65,11 +70,10 @@ async function seed() {
       role: admin._id,
     });
     console.log(`Admin created: ${email}`);
+  } else {
+    console.log(`Admin already exists: ${email}`);
   }
 
-  console.log("Seed done");
-  await mongoose.disconnect();
-}
 
 seed().catch((err) => {
   console.error("Seed failed:", err.message);

@@ -1,6 +1,6 @@
 function Table({
   columns,
-  rows,
+  rows = [],
   rowKey = "_id",
   onRowClick,
   emptyText = "No records found.",

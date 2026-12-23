@@ -1,9 +1,18 @@
 import { Link } from "react-router-dom";
-import { Banknote, Boxes, ChartNoAxesColumnIncreasing, TriangleAlert } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Banknote,
+  Boxes,
+  ChartNoAxesColumnIncreasing,
+  TriangleAlert,
+  ShoppingBag,
+  IndianRupee,
+  Clock,
+} from "lucide-react";
+import api, { getErrorMessage } from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import usePermission from "../../hooks/usePermission";
 import { useProductSummary } from "../../hooks/useProducts";
-import { getErrorMessage } from "../../api/axios";
 import { formatPrice } from "../../utils/format";
 import Spinner from "../../components/Spinner";
 
@@ -14,6 +23,7 @@ function StatCard({ label, value, Icon, color }) {
     blue: "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
     violet: "bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300",
     amber: "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+    green: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
   };
 
   return (
@@ -25,7 +35,11 @@ function StatCard({ label, value, Icon, color }) {
             {value}
           </p>
         </div>
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconColors[color]}`}>
+        <span
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+            iconColors[color] || iconColors.blue
+          }`}
+        >
           <Icon size={21} strokeWidth={1.8} />
         </span>
       </div>
@@ -100,7 +114,21 @@ function StockValueChart({ categories }) {
 function Dashboard() {
   const { user } = useAuth();
   const canViewProducts = usePermission("PRODUCT_VIEW");
+  const canViewReports = usePermission("REPORT_VIEW");
+
   const { data, isLoading, isError, error } = useProductSummary({ enabled: canViewProducts });
+
+  const { data: orderStatsRes } = useQuery({
+    queryKey: ["dashboard-cards"],
+    queryFn: () => api.get("/reports/dashboard"),
+    enabled: canViewReports,
+  });
+
+  const orderCards = orderStatsRes?.data || orderStatsRes || {
+    todaysOrders: 0,
+    todaysRevenue: 0,
+    pendingOrders: 0,
+  };
 
   const summary = data?.data;
   const byCategory = summary?.byCategory || [];
@@ -116,7 +144,7 @@ function Dashboard() {
             Welcome back, {user?.name}
           </h1>
           <p className="mt-2 text-gray-500 dark:text-gray-400">
-            Your inventory at a glance · {user?.role}
+            Your inventory & orders at a glance · {user?.role}
           </p>
         </div>
         {canViewProducts && (
@@ -129,6 +157,30 @@ function Dashboard() {
           </Link>
         )}
       </div>
+
+      {/* Today's Orders, Today's Revenue & Pending Orders Cards */}
+      {canViewReports && (
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <StatCard
+            label="Today's orders"
+            value={orderCards.todaysOrders ?? 0}
+            Icon={ShoppingBag}
+            color="blue"
+          />
+          <StatCard
+            label="Today's revenue"
+            value={formatPrice(orderCards.todaysRevenue ?? 0)}
+            Icon={IndianRupee}
+            color="green"
+          />
+          <StatCard
+            label="Pending orders"
+            value={orderCards.pendingOrders ?? 0}
+            Icon={Clock}
+            color="amber"
+          />
+        </div>
+      )}
 
       {isLoading && <Spinner />}
       {isError && <p className="text-red-600">{getErrorMessage(error)}</p>}
