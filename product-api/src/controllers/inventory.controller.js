@@ -1,6 +1,6 @@
 const Product = require("../models/Product");
 const InventoryEntry = require("../models/InventoryEntry");
-const AppError = require("../utils/AppError");
+const AppError = require("../utils/appError");
 const asyncHandler = require("../utils/asyncHandler");
 const { logAudit } = require("../utils/auditLogger");
 const { isObjectId, getPagination, paginationMeta } = require("../utils/query");
